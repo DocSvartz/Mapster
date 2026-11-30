@@ -56,8 +56,6 @@ namespace Mapster.Tests
                 snap.RuleMap.ContainsKey(TypeTuple.Create<ForBuilderSrc, ForBuilderDest>()).ShouldBeTrue();
                 snap.RuleMap.ContainsKey(TypeTuple.Create<ForBuilderDest, ForBuilderSrc>()).ShouldBeTrue();
             });
-
-            var snap = FrozenGlobalConfig.Snapshot;
         }
     }
 }
