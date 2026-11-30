@@ -2,8 +2,10 @@
 using Mapster.TypeAdapterConfigs;
 using Mapster.TypeAdapterConfigs.Builders;
 using Mapster.TypeAdapterConfigs.ConfigSnapshots;
+using System;
 using System.Collections.Immutable;
 using System.Linq.Expressions;
+using System.Reflection;
 
 namespace Mapster
 {
@@ -30,6 +32,17 @@ namespace Mapster
         protected override Expression CreateSelfExpression() => _self;
 
         protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple){ return;}
+
+        protected override bool TryGetInvokeCacheDynamicMapFunc(Type destinationType, Expression p1, out Expression? invoker)
+        {
+            var dispatch = typeof(FrozenDynamicHelper<>).MakeGenericType(destinationType)
+                                  .GetMethod(nameof(FrozenDynamicHelper<object>.Map),
+                                    BindingFlags.Public | BindingFlags.Static, null,
+                                    new[] { typeof(object) }, null)!;
+            invoker = Expression.Call(dispatch, p1);
+
+            return true;
+        }
 
         protected override bool TryGetInvokeGenericCacheMapFunc(TypeTuple tuple, out Expression? invoker)
         {

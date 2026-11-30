@@ -25,6 +25,7 @@ namespace Mapster
         protected abstract void InvalidateGenericCacheMapFunc(TypeTuple tuple);
         protected abstract bool TryGetInvokeGenericCacheMapFunc(TypeTuple tuple, out Expression? invoker);
         protected abstract bool TryGetInvokeGenericCacheMapToTargetFunc(TypeTuple tuple, out Expression? invoker);
+        protected abstract bool TryGetInvokeCacheDynamicMapFunc(Type destinationType, Expression p1, out Expression? invoker);
         protected T AddToHash<T>(ConcurrentDictionary<TypeTuple, T> hash, TypeTuple key, Func<TypeTuple, T> func)
         {
             return hash.GetOrAdd(key, types =>
@@ -51,12 +52,21 @@ namespace Mapster
 
         internal Expression CreateDynamicMapInvokeExpressionBody(Type destinationType, Expression p1)
         {
-            var method = (from m in typeof(ITypeAdapterMappingFuncProducer).GetMethods(BindingFlags.Instance | BindingFlags.Public)
-                          where m.Name == nameof(ITypeAdapterMappingFuncProducer.GetDynamicMapFunction)
-                          select m).First().MakeGenericMethod(destinationType);
-            var getType = typeof(object).GetMethod(nameof(GetType));
-            var invoker = Expression.Call(CreateSelfExpression(), method, Expression.Call(p1, getType!));
-            return Expression.Call(invoker, "Invoke", null, p1);
+            Expression? invoker;
+
+            if (TryGetInvokeCacheDynamicMapFunc(destinationType, p1, out invoker))
+                return invoker!;
+            //Fork invoke
+            else
+            {
+                var method = (from m in typeof(ITypeAdapterMappingFuncProducer).GetMethods(BindingFlags.Instance | BindingFlags.Public)
+                              where m.Name == nameof(ITypeAdapterMappingFuncProducer.GetDynamicMapFunction)
+                              select m).First().MakeGenericMethod(destinationType);
+                var getType = typeof(object).GetMethod(nameof(GetType));
+                invoker = Expression.Call(CreateSelfExpression(), method, Expression.Call(p1, getType!));
+
+                return Expression.Call(invoker!, "Invoke", null, p1);
+            }
         }
 
         public abstract LambdaExpression CreateMapExpression(TypeTuple tuple, MapType mapType);

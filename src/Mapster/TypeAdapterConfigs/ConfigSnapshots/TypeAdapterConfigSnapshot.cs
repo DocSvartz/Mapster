@@ -1,5 +1,6 @@
 ﻿using Mapster.Models;
 using Mapster.TypeAdapterConfigs.ConfigSnapshots;
+using System;
 using System.Linq.Expressions;
 
 namespace Mapster
@@ -14,6 +15,12 @@ namespace Mapster
         protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple)
         {
             // skip not access to global static cache 
+        }
+
+        protected override bool TryGetInvokeCacheDynamicMapFunc(Type destinationType, Expression p1, out Expression? invoker)
+        {
+            invoker = null;
+            return false;
         }
 
         protected override bool TryGetInvokeGenericCacheMapFunc(TypeTuple tuple, out Expression? invoker)

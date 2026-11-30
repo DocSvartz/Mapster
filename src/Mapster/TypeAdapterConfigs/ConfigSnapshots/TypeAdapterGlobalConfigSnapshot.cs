@@ -1,5 +1,6 @@
 ﻿using Mapster.Models;
 using Mapster.TypeAdapterConfigs.ConfigSnapshots;
+using System;
 using System.Linq.Expressions;
 
 namespace Mapster
@@ -18,6 +19,13 @@ namespace Mapster
         {
             var field = typeof(TypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("Map");
             field!.SetValue(null, _mapDict[tuple]);
+        }
+
+        protected override bool TryGetInvokeCacheDynamicMapFunc(Type destinationType, Expression p1, out Expression? invoker)
+        {
+            invoker = null;
+
+            return false;
         }
 
         protected override bool TryGetInvokeGenericCacheMapFunc(TypeTuple tuple, out Expression? invoker)
