@@ -31,7 +31,11 @@ namespace Mapster
 
         protected override Expression CreateSelfExpression() => _self;
 
-        protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple){ return;}
+        protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple)
+        {
+            var field = typeof(FrozenTypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("Map");
+            field!.SetValue(null, _mapDict[tuple]);
+        }
 
         protected override bool TryGetInvokeCacheDynamicMapFunc(Type destinationType, Expression p1, out Expression? invoker)
         {

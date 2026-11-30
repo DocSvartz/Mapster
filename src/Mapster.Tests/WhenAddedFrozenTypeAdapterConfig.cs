@@ -87,8 +87,38 @@ namespace Mapster.Tests
             dest.A.ShouldBe(1);
             dest.List.ShouldBe(new List<int> { 1, 2, 3 });
         }
+
+        [TestMethod]
+        public void CheckFrozenInvoke()
+        {
+            FrozenGlobalConfig.Init(out var snap, init => {
+
+                init.NewConfig<Dictionary<string, object>, FrozenSimplePoco>(cfg => { });
+            });
+
+
+            var dictionaryData = new Dictionary<string, object>
+                {
+                    { "Int32", 32 },
+                    { "Int64", 64 }
+                };
+
+            var poco = FrozenTypeAdapter<Dictionary<string, object>, FrozenSimplePoco>.Map(dictionaryData);
+                
+                
+              //  dictionaryData.Adapt<FrozenSimplePoco>();
+            poco.Int32.ShouldBe(32);
+            poco.Int64.ShouldBe(64L);
+        }
+
     }
 
+
+    public class FrozenSimplePoco
+    {
+        public int Int32 { get; set; }
+        public long Int64 { get; set; }
+    }
 
     public class FrozenFoo
     {

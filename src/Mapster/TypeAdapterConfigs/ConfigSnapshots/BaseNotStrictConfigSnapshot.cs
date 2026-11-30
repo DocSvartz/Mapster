@@ -112,6 +112,8 @@ namespace Mapster.TypeAdapterConfigs.ConfigSnapshots
 
                     _mapDict[key] = Compiler(CreateMapExpression(key, MapType.Map));
                     _mapToTargetDict[key] = Compiler(CreateMapExpression(key, MapType.MapToTarget));
+
+                    InvalidateGenericCacheMapFunc(key);
                 }
                 catch (Exception ex)
                 {
