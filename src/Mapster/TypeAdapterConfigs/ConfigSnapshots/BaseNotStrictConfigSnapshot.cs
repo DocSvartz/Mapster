@@ -95,7 +95,7 @@ namespace Mapster.TypeAdapterConfigs.ConfigSnapshots
         /// </summary>
         /// <param name="failFast">A boolean parameter that determines whether exceptions should be thrown immediately when mapping errors occur or whether to collect and aggregate them. The default value is true.</param>
         /// <exception cref="AggregateException"></exception>
-        public void Compile(bool failFast = true)
+        public virtual void Compile(bool failFast = true)
         {
             var exceptions = new List<Exception>();
             var keys = RuleMap.Keys.ToList();
@@ -113,7 +113,6 @@ namespace Mapster.TypeAdapterConfigs.ConfigSnapshots
                     _mapDict[key] = Compiler(CreateMapExpression(key, MapType.Map));
                     _mapToTargetDict[key] = Compiler(CreateMapExpression(key, MapType.MapToTarget));
 
-                    InvalidateGenericCacheMapFunc(key);
                 }
                 catch (Exception ex)
                 {
@@ -135,7 +134,7 @@ namespace Mapster.TypeAdapterConfigs.ConfigSnapshots
         /// <summary>
         /// Validates and cache mapping instructions for queryable.
         /// </summary>
-        public void CompileProjection()
+        public virtual void CompileProjection()
         {
             var keys = RuleMap.Keys.ToList();
             foreach (var key in keys)
