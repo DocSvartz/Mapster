@@ -21,5 +21,11 @@ namespace Mapster
            invoker = null;
            return false;
         }
+
+        protected override bool TryGetInvokeGenericCacheMapToTargetFunc(TypeTuple tuple, out Expression? invoker)
+        {
+            invoker = null;
+            return false;
+        }
     }
 }

@@ -38,7 +38,7 @@ namespace Mapster.Adapters
            // var p2 = Expression.Parameter(arg.DestinationType);
             var body = CreateExpressionBody(arg.Source, arg.Destination, arg);
             return Expression.Lambda(body,
-                    new[] {arg.Source, arg.Destination}.Concat(arg.Context.ExtraParameters))
+                    new[] {arg.Source, arg.Destination}.Union(arg.Context.ExtraParameters))
                 .TrimParameters(2);
         }
 

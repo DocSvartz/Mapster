@@ -5,6 +5,7 @@ using Shouldly;
 using System.Collections.Generic;
 using static Mapster.Tests.WhenAddedTypeAdapterConfigBuilders;
 
+
 namespace Mapster.Tests
 {
     [TestClass]
@@ -55,7 +56,49 @@ namespace Mapster.Tests
 
                 snap.RuleMap.ContainsKey(TypeTuple.Create<ForBuilderSrc, ForBuilderDest>()).ShouldBeTrue();
                 snap.RuleMap.ContainsKey(TypeTuple.Create<ForBuilderDest, ForBuilderSrc>()).ShouldBeTrue();
+
+                var src = new ForBuilderSrc() { Name = "Hello", Address = "City 17" };
+                var dest = new ForBuilderDest() { NameProxy = "Proxy", AddressProxy = "Proxy" };
+
+                var result =  FrozenTypeAdapter<ForBuilderSrc, ForBuilderDest>.Map(src);
+                var resultMapToTarget = FrozenTypeAdapter<ForBuilderSrc, ForBuilderDest>.MapToTarget(src,dest);
+
+                result.NameProxy.ShouldBe(src.Name);
+                result.AddressProxy.ShouldBe(src.Address);
+                result.NameProxy.ShouldBe(resultMapToTarget.NameProxy);
+                result.AddressProxy.ShouldBe(resultMapToTarget.AddressProxy);
+
             });
         }
+
+        [TestMethod]
+        public void GlobalFrozenConfigInvokerMapToTargetUsingGlobalCache()
+        {
+            FrozenGlobalConfig.Init(out var snap, init => {
+
+                init.NewConfig<FrozenFoo, FrozenBar>(cfg => { });
+            });
+
+            var src = new FrozenFoo { A = 1, List = new List<int> { 1, 2, 3 } };
+            var dest = new FrozenBar { A = 2, List = new() };
+
+            FrozenTypeAdapter<FrozenFoo, FrozenBar>.MapToTarget(src, dest);
+
+            dest.A.ShouldBe(1);
+            dest.List.ShouldBe(new List<int> { 1, 2, 3 });
+        }
+    }
+
+
+    public class FrozenFoo
+    {
+        public double A { get; set; }
+        public List<int> List { get; set; }
+    }
+
+    public class FrozenBar
+    {
+        public double A { get; set; }
+        public List<int> List { get; set; }
     }
 }

@@ -24,6 +24,7 @@ namespace Mapster
         protected abstract Func<object, TDestination> AddOrGetGetDynamicMapFunction<TDestination>(Type sourceType, bool forceAdd = false);
         protected abstract void InvalidateGenericCacheMapFunc(TypeTuple tuple);
         protected abstract bool TryGetInvokeGenericCacheMapFunc(TypeTuple tuple, out Expression? invoker);
+        protected abstract bool TryGetInvokeGenericCacheMapToTargetFunc(TypeTuple tuple, out Expression? invoker);
         protected T AddToHash<T>(ConcurrentDictionary<TypeTuple, T> hash, TypeTuple key, Func<TypeTuple, T> func)
         {
             return hash.GetOrAdd(key, types =>
@@ -236,7 +237,8 @@ namespace Mapster
 
         private LambdaExpression CreateMapInvokeExpression(TypeTuple tuple)
         {
-            var p = Expression.Parameter(tuple.Source);
+            //var p = Expression.Parameter(tuple.Source);
+            var p = MapsterGlobalConfig.GetParamForType(tuple.Source).Source;
             var invoke = CreateMapInvokeExpressionBody(tuple, p);
             return Expression.Lambda(invoke, p);
         }
@@ -281,17 +283,27 @@ namespace Mapster
 
             //   // _mapToTargetDict[key] = Compiler(CreateMapExpression(key, MapType.MapToTarget));
             //}
-            var method = (from m in typeof(ITypeAdapterMappingFuncProducer).GetMethods(BindingFlags.Instance | BindingFlags.Public)
-                          where m.Name == nameof(ITypeAdapterMappingFuncProducer.GetMapToTargetFunction)
-                          select m).First().MakeGenericMethod(sourceType, destinationType);
-            var invoker = Expression.Call(CreateSelfExpression(), method);
+            Expression? invoker;
+
+            if (TryGetInvokeGenericCacheMapToTargetFunc(new TypeTuple(sourceType, destinationType), out invoker)) { }
+            // fork invoker
+            else
+            {
+                var method = (from m in typeof(ITypeAdapterMappingFuncProducer).GetMethods(BindingFlags.Instance | BindingFlags.Public)
+                              where m.Name == nameof(ITypeAdapterMappingFuncProducer.GetMapToTargetFunction)
+                              select m).First().MakeGenericMethod(sourceType, destinationType);
+                invoker = Expression.Call(CreateSelfExpression(), method);
+            }
+                        
             return Expression.Call(invoker, "Invoke", null, p1, p2);
         }
 
         private LambdaExpression CreateMapToTargetInvokeExpression(TypeTuple tuple)
         {
-            var p1 = Expression.Parameter(tuple.Source);
-            var p2 = Expression.Parameter(tuple.Destination);
+            //var p1 = Expression.Parameter(tuple.Source);
+            //var p2 = Expression.Parameter(tuple.Destination);
+            var p1 = MapsterGlobalConfig.GetParamForType(tuple.Source).Source;
+            var p2 = MapsterGlobalConfig.GetParamForType(tuple.Destination).Destination;
             var invoke = CreateMapToTargetInvokeExpressionBody(tuple.Source, tuple.Destination, p1, p2);
             return Expression.Lambda(invoke, p1, p2);
         }

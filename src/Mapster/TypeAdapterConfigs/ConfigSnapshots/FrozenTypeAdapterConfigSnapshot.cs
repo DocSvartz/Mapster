@@ -1,4 +1,5 @@
 ﻿using Mapster.Models;
+using Mapster.TypeAdapterConfigs;
 using Mapster.TypeAdapterConfigs.Builders;
 using Mapster.TypeAdapterConfigs.ConfigSnapshots;
 using System.Collections.Immutable;
@@ -8,6 +9,9 @@ namespace Mapster
 {
     public class FrozenTypeAdapterConfigSnapshot : BaseNotStrictConfigSnapshot
     {
+        private static readonly Expression _self =
+               Expression.Field(null, typeof(FrozenGlobalConfig).GetField(nameof(FrozenGlobalConfig.Snapshot))!);
+
         internal FrozenTypeAdapterConfigSnapshot(BuilderTypeAdapterConfig init) 
         {
             TemplateRules = MapsterGlobalConfig.RulesTemplate;
@@ -23,20 +27,23 @@ namespace Mapster
 
         }
 
-        protected override Expression CreateSelfExpression()
-        {
-            return Expression.Constant(this);
-        }
+        protected override Expression CreateSelfExpression() => _self;
 
-        protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple)
-        {
-            //
-        }
+        protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple){ return;}
 
         protected override bool TryGetInvokeGenericCacheMapFunc(TypeTuple tuple, out Expression? invoker)
         {
-            invoker = null;
-            return false;
+            var field = typeof(FrozenTypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("Map");
+            invoker = Expression.Field(null, field!);
+            return true;
+        }
+
+        protected override bool TryGetInvokeGenericCacheMapToTargetFunc(TypeTuple tuple, out Expression? invoker)
+        {
+            var field = typeof(FrozenTypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("MapToTarget");
+            invoker = Expression.Field(null, field!);
+
+            return true;
         }
     }
 }

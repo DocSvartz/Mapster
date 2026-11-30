@@ -27,6 +27,12 @@ namespace Mapster
             return true;
         }
 
+        protected override bool TryGetInvokeGenericCacheMapToTargetFunc(TypeTuple tuple, out Expression? invoker)
+        {
+            invoker = null;
+            return false;
+        }
+
         #endregion CacheFunc
 
     }
