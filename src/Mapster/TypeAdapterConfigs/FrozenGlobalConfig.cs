@@ -14,6 +14,8 @@ namespace Mapster.TypeAdapterConfigs
 
         public static ITypeAdapterConfigSnapshot Snapshot = GlobalSettings.GetSnapshot;
 
+        public static FrozenTypeAdapterConfigSnapshot? GetFrozenSnapshot => GlobalSettings.GetFrozenSnapshot;
+
         public static void Init (out FrozenTypeAdapterConfigSnapshot snapshot, Action<TypeAdapterConfigPatchBuilder> initAction)
         {
             lock (_initLock)

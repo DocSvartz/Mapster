@@ -50,7 +50,7 @@ namespace Mapster.Tests
 
             FrozenGlobalConfig.Snapshot.ShouldSatisfyAllConditions(() =>
             {
-                var snap = FrozenGlobalConfig.Snapshot;
+                var snap = FrozenGlobalConfig.GetFrozenSnapshot;
 
                 snap.RuleMap.Count.ShouldBe(2);
 
@@ -60,8 +60,8 @@ namespace Mapster.Tests
                 var src = new ForBuilderSrc() { Name = "Hello", Address = "City 17" };
                 var dest = new ForBuilderDest() { NameProxy = "Proxy", AddressProxy = "Proxy" };
 
-                var result =  FrozenTypeAdapter<ForBuilderSrc, ForBuilderDest>.Map(src);
-                var resultMapToTarget = FrozenTypeAdapter<ForBuilderSrc, ForBuilderDest>.MapToTarget(src,dest);
+                var result = src.Adapt<ForBuilderDest>(snap); //FrozenTypeAdapter<ForBuilderSrc, ForBuilderDest>.Map(src);
+                var resultMapToTarget = src.Adapt(dest, snap);//FrozenTypeAdapter<ForBuilderSrc, ForBuilderDest>.MapToTarget(src,dest);
 
                 result.NameProxy.ShouldBe(src.Name);
                 result.AddressProxy.ShouldBe(src.Address);
@@ -82,7 +82,8 @@ namespace Mapster.Tests
             var src = new FrozenFoo { A = 1, List = new List<int> { 1, 2, 3 } };
             var dest = new FrozenBar { A = 2, List = new() };
 
-            FrozenTypeAdapter<FrozenFoo, FrozenBar>.MapToTarget(src, dest);
+            //FrozenTypeAdapter<FrozenFoo, FrozenBar>.MapToTarget(src, dest);
+            src.Adapt(dest, snap);
 
             dest.A.ShouldBe(1);
             dest.List.ShouldBe(new List<int> { 1, 2, 3 });

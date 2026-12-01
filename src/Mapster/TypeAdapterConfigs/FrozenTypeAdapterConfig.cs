@@ -62,6 +62,6 @@ namespace Mapster
 
         public ITypeAdapterConfigSnapshot GetSnapshot => _SnapShot!;
 
-        
+        public FrozenTypeAdapterConfigSnapshot? GetFrozenSnapshot => _SnapShot;
     }
 }
