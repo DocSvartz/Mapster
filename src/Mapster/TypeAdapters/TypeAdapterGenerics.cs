@@ -8,9 +8,13 @@ using System.Reflection;
 
 namespace Mapster
 {
-    public static class FrozenTypeAdapter<TSource, TDestination>
+    public static class FrozenTypeAdapterMap<TSource, TDestination>
     {
         public static Func<TSource, TDestination> Map = FrozenGlobalConfig.Snapshot?.GetMapFunction<TSource,TDestination>()!;
+    }
+
+    public static class FrozenTypeAdapterMapToTarget<TSource, TDestination>
+    {
         public static Func<TSource, TDestination, TDestination> MapToTarget = FrozenGlobalConfig.Snapshot?.GetMapToTargetFunction<TSource, TDestination>()!;
     }
 
@@ -25,7 +29,7 @@ namespace Mapster
 
         public static TDestination Map<TSource> (TSource source)
         {
-            return FrozenTypeAdapter<TSource, TDestination>.Map(source);
+            return FrozenTypeAdapterMap<TSource, TDestination>.Map(source);
         }
 
         public static TDestination Map(object source) =>

@@ -30,7 +30,7 @@ namespace Mapster
         /// <returns>Adapted destination type.</returns>
         public static TDestination Adapt<TSource, TDestination>(this TSource source, FrozenTypeAdapterConfigSnapshot snapshot)
         {
-            return FrozenTypeAdapter<TSource, TDestination>.Map(source)!;
+            return FrozenTypeAdapterMap<TSource, TDestination>.Map(source)!;
         }
 
         /// <summary>
@@ -44,7 +44,7 @@ namespace Mapster
         /// <returns>Adapted destination type.</returns>
         public static TDestination Adapt<TSource, TDestination>(this TSource source, TDestination destination, FrozenTypeAdapterConfigSnapshot config)
         {
-            return FrozenTypeAdapter<TSource,TDestination>.MapToTarget(source,destination);
+            return FrozenTypeAdapterMapToTarget<TSource,TDestination>.MapToTarget(source,destination);
         }
 
     }

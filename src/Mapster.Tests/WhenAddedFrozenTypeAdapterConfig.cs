@@ -104,9 +104,9 @@ namespace Mapster.Tests
                     { "Int64", 64 }
                 };
 
-            var poco = FrozenTypeAdapter<Dictionary<string, object>, FrozenSimplePoco>.Map(dictionaryData);
+            var poco = FrozenTypeAdapterMap<Dictionary<string, object>, FrozenSimplePoco>.Map(dictionaryData);
 
-            var poco2 = FrozenTypeAdapter<Dictionary<string, object>, FrozenSimplePoco>.Map(dictionaryData);
+            var poco2 = FrozenTypeAdapterMap<Dictionary<string, object>, FrozenSimplePoco>.Map(dictionaryData);
 
 
             //  dictionaryData.Adapt<FrozenSimplePoco>();

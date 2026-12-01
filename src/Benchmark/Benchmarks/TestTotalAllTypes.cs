@@ -25,12 +25,12 @@ namespace Mapster.Benchmark.Benchmarks
         private Foo _foo;
         private Customer _customer;
 
-        [Benchmark( Description = $"Mapster {TestAdaptHelper.MapsterVersion}")]
+        [Benchmark( Description = $"Mapster FrozenAdapterTest{TestAdaptHelper.MapsterVersion}")]
         public void MapsterFrozenTest()
         {
-            TestAdaptHelper.Loop(_person, src => FrozenTypeAdapter<Person, PersonDTO>.Map(src), MapOperations);
-            TestAdaptHelper.Loop(_foo, src => FrozenTypeAdapter<Foo, FooDTO>.Map(src), MapOperations);
-            TestAdaptHelper.Loop(_customer, src => FrozenTypeAdapter<Customer, CustomerDTO>.Map(src), MapOperations);
+            TestAdaptHelper.Loop(_person, src => FrozenTypeAdapterMap<Person, PersonDTO>.Map(src), MapOperations);
+            TestAdaptHelper.Loop(_foo, src => FrozenTypeAdapterMap<Foo, FooDTO>.Map(src), MapOperations);
+            TestAdaptHelper.Loop(_customer, src => FrozenTypeAdapterMap<Customer, CustomerDTO>.Map(src), MapOperations);
         }
 
         [Benchmark(Baseline = true, Description = $"Mapster {TestAdaptHelper.MapsterVersion}")]
@@ -107,8 +107,14 @@ namespace Mapster.Benchmark.Benchmarks
             {
                 init.NewConfig<Person, PersonDTO>(cfg => { });
                 init.NewConfig<Foo, FooDTO>(cfg => { });
+                init.NewConfig<IEnumerable<Foo>,IEnumerable<FooDTO>>(cfg => { });
+                init.NewConfig<IEnumerable<int>, IEnumerable<int>>(cfg => { });
                 init.NewConfig<Customer, CustomerDTO>(cfg => { });
             });
+
+            _ = FrozenTypeAdapterMap<Person, PersonDTO>.Map(_person);
+            _ = FrozenTypeAdapterMap<Foo, FooDTO>.Map(_foo);
+            _ = FrozenTypeAdapterMap<Customer, CustomerDTO>.Map(_customer);
         }
 
 

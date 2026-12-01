@@ -49,40 +49,41 @@ namespace Mapster
         protected override Expression CreateSelfExpression() => _self;
         protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple)
         {
-            var field = typeof(FrozenTypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("Map");
+            var field = typeof(FrozenTypeAdapterMap<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("Map");
             field!.SetValue(null, _mapDict[tuple]);
         }
 
         private void InvalidateGenericCacheMapToTargetFunc(TypeTuple tuple)
         {
-            var field = typeof(FrozenTypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("MapToTarget");
+            var field = typeof(FrozenTypeAdapterMapToTarget<,>).MakeGenericType(tuple.Source, tuple.Destination)
+                        .GetField(nameof(FrozenTypeAdapterMapToTarget<object,object>.MapToTarget));
             field!.SetValue(null, _mapToTargetDict[tuple]);
         }
 
         protected override bool TryGetInvokeCacheDynamicMapFunc(Type destinationType, Expression p1, out Expression? invoker)
         {
-            var dispatch = typeof(FrozenDynamicHelper<>).MakeGenericType(destinationType)
-                                  .GetMethod(nameof(FrozenDynamicHelper<object>.Map),
-                                    BindingFlags.Public | BindingFlags.Static, null,
-                                    new[] { typeof(object) }, null)!;
-            invoker = Expression.Call(dispatch, p1);
-
-            return true;
+            //var dispatch = typeof(FrozenDynamicHelper<>).MakeGenericType(destinationType)
+            //                      .GetMethod(nameof(FrozenDynamicHelper<object>.Map),
+            //                        BindingFlags.Public | BindingFlags.Static, null,
+            //                        new[] { typeof(object) }, null)!;
+            //invoker = Expression.Call(dispatch, p1);
+            invoker = null;
+            return false;
         }
 
         protected override bool TryGetInvokeGenericCacheMapFunc(TypeTuple tuple, out Expression? invoker)
         {
-            var field = typeof(FrozenTypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("Map");
+            var field = typeof(FrozenTypeAdapterMap<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("Map");
             invoker = Expression.Field(null, field!);
             return true;
         }
 
         protected override bool TryGetInvokeGenericCacheMapToTargetFunc(TypeTuple tuple, out Expression? invoker)
         {
-            var field = typeof(FrozenTypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("MapToTarget");
-            invoker = Expression.Field(null, field!);
-
-            return true;
+            //var field = typeof(FrozenTypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("MapToTarget");
+            //invoker = Expression.Field(null, field!);
+            invoker = null;
+            return false;
         }
 
 
