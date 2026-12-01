@@ -104,9 +104,11 @@ namespace Mapster.Tests
                 };
 
             var poco = FrozenTypeAdapter<Dictionary<string, object>, FrozenSimplePoco>.Map(dictionaryData);
-                
-                
-              //  dictionaryData.Adapt<FrozenSimplePoco>();
+
+            var poco2 = FrozenTypeAdapter<Dictionary<string, object>, FrozenSimplePoco>.Map(dictionaryData);
+
+
+            //  dictionaryData.Adapt<FrozenSimplePoco>();
             poco.Int32.ShouldBe(32);
             poco.Int64.ShouldBe(64L);
         }

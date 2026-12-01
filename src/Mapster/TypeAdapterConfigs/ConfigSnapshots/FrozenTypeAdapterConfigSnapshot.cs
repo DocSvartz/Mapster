@@ -1,8 +1,8 @@
 ﻿using Mapster.Models;
 using Mapster.TypeAdapterConfigs;
 using Mapster.TypeAdapterConfigs.Builders;
-using Mapster.TypeAdapterConfigs.ConfigSnapshots;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq;
@@ -11,7 +11,7 @@ using System.Reflection;
 
 namespace Mapster
 {
-    public class FrozenTypeAdapterConfigSnapshot : BaseNotStrictConfigSnapshot
+    public class FrozenTypeAdapterConfigSnapshot : BaseConfigSnapshot
     {
         private static readonly Expression _self =
                Expression.Field(null, typeof(FrozenGlobalConfig).GetField(nameof(FrozenGlobalConfig.Snapshot))!);
@@ -31,8 +31,22 @@ namespace Mapster
 
         }
 
-        protected override Expression CreateSelfExpression() => _self;
 
+
+        #region Cache
+        internal readonly ConcurrentDictionary<TypeTuple, Delegate> _mapDict = new();
+        internal readonly ConcurrentDictionary<TypeTuple, Delegate> _mapToTargetDict = new();
+        internal readonly ConcurrentDictionary<TypeTuple, MethodCallExpression> _projectionDict = new();
+
+        // Legasy from supported standart mapping pipeline
+        internal readonly ConcurrentDictionary<TypeTuple, Delegate> _dynamicMapDict = new();
+
+        /// <summary>
+        /// Automatically generated mappers for types
+        /// </summary>
+        internal readonly ConcurrentDictionary<TypeTuple,byte> _NotRuleMapMappers = new();
+
+        protected override Expression CreateSelfExpression() => _self;
         protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple)
         {
             var field = typeof(FrozenTypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("Map");
@@ -72,6 +86,65 @@ namespace Mapster
         }
 
 
+        protected override Delegate AddOrGetMapFuncFromCache(TypeTuple tuple, bool forceAdd = false)
+        {
+            if (!_mapDict.TryGetValue(tuple, out var del))
+            {
+                del = AddToHash(_mapDict, tuple, tuple => Compiler(CreateMapExpression(tuple, MapType.Map)));
+                if (!RuleMap.ContainsKey(tuple))
+                {
+                    _NotRuleMapMappers[tuple] = new byte();
+                    InvalidateGenericCacheMapFunc(tuple);
+                }    
+            }    
+                
+
+            return del;
+        }
+
+        protected override Delegate AddOrGetMapToTargetFuncFromCache(TypeTuple tuple, bool forceAdd = false)
+        {
+            if (!_mapToTargetDict.TryGetValue(tuple, out var del))
+            {
+                del = AddToHash(_mapToTargetDict, tuple, tuple => Compiler(CreateMapExpression(tuple, MapType.MapToTarget)));
+
+                if (!RuleMap.ContainsKey(tuple))
+                {
+                    _NotRuleMapMappers[tuple] = new byte();
+                    InvalidateGenericCacheMapToTargetFunc(tuple);
+                }
+            }
+                
+
+            return del;
+        }
+
+        protected override MethodCallExpression AddOrGetProjectionFuncFromCache(TypeTuple tuple, bool forceAdd = false)
+        {
+            if (!RuleMap.ContainsKey(tuple))
+                _NotRuleMapMappers[tuple] = new byte();
+
+            if (!_projectionDict.TryGetValue(tuple, out var del))
+                del = AddToHash(_projectionDict, tuple, CreateProjectionCallExpression);
+
+            return del;
+        }
+
+        // Legasy from supported standart mapping pipeline
+        protected override Func<object, TDestination> AddOrGetGetDynamicMapFunction<TDestination>(Type sourceType, bool forceAdd = false)
+        {
+            var tuple = new TypeTuple(sourceType, typeof(TDestination));
+
+            if (!RuleMap.ContainsKey(tuple))
+                _NotRuleMapMappers[tuple] = new byte();
+
+            if (!_dynamicMapDict.TryGetValue(tuple, out var del))
+                del = AddToHash(_dynamicMapDict, tuple, tuple => Compiler(CreateDynamicMapExpression(tuple)));
+
+            return (Func<object, TDestination>)del;
+        }
+
+        #endregion Cache
 
         #region Compile
 
@@ -80,7 +153,7 @@ namespace Mapster
         /// </summary>
         /// <param name="failFast">A boolean parameter that determines whether exceptions should be thrown immediately when mapping errors occur or whether to collect and aggregate them. The default value is true.</param>
         /// <exception cref="AggregateException"></exception>
-        public override void Compile(bool failFast = true)
+        public void Compile(bool failFast = true)
         {
             var exceptions = new List<Exception>();
             var keys = RuleMap.Keys.ToList();
@@ -121,7 +194,7 @@ namespace Mapster
         /// <summary>
         /// Validates and cache mapping instructions for queryable.
         /// </summary>
-        public override void CompileProjection()
+        public void CompileProjection()
         {
             var keys = RuleMap.Keys.ToList();
             foreach (var key in keys)
