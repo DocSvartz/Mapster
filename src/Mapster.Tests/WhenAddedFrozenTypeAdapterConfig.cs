@@ -2,6 +2,7 @@
 using Mapster.TypeAdapterConfigs;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Shouldly;
+using System;
 using System.Collections.Generic;
 using static Mapster.Tests.WhenAddedTypeAdapterConfigBuilders;
 
@@ -114,6 +115,82 @@ namespace Mapster.Tests
             poco.Int64.ShouldBe(64L);
         }
 
+        [TestMethod]
+        public void TestBenchType()
+        {
+            FrozenGlobalConfig.Init(out var snap, init => {
+
+                init.NewConfig<FrozenBenchFoo,FrozenBenchFooDTO>(cfg => { });
+                init.NewConfig<FrozenCustomer, FrozenCustomerDTO>(cfg => { });
+            });
+
+            //var str = GetFrozenBenchInstance.BuildAdapter().CreateMapExpression<FrozenBenchFooDTO>();
+
+            var resultAdaptFoo = GetFrozenBenchInstance.Adapt<FrozenBenchFooDTO>();
+            var resultAdaptCustomer = GetFrozenCustomerInstance.Adapt<FrozenCustomerDTO>();
+
+            var resultFrozenFoo = FrozenTypeAdapter<FrozenBenchFoo, FrozenBenchFooDTO>.Map(GetFrozenBenchInstance);
+            var resultFrozenCustomer = FrozenTypeAdapter<FrozenCustomer, FrozenCustomerDTO>.Map(GetFrozenCustomerInstance);
+        }
+
+
+
+
+        public static FrozenBenchFoo GetFrozenBenchInstance => new FrozenBenchFoo
+        {
+            Name = "foo",
+            Int32 = 12,
+            Int64 = 123123,
+            NullInt = 16,
+            DateTime = DateTime.Now,
+            Doublen = 2312112,
+            Foo1 = new FrozenBenchFoo { Name = "foo one" },
+            Foos = new List<FrozenBenchFoo>
+            {
+                new FrozenBenchFoo { Name = "j1", Int64 = 123, NullInt = 321 },
+                new FrozenBenchFoo { Name = "j2", Int32 = 12345, NullInt = 54321 },
+                new FrozenBenchFoo { Name = "j3", Int32 = 12345, NullInt = 54321 },
+            },
+            FooArr = new[]
+            {
+                new FrozenBenchFoo { Name = "a1" },
+                new FrozenBenchFoo { Name = "a2" },
+                new FrozenBenchFoo { Name = "a3" },
+            },
+            IntArr = new[] { 1, 2, 3, 4, 5 },
+            Ints = new[] { 7, 8, 9 },
+        };
+
+        public static FrozenCustomer GetFrozenCustomerInstance => new FrozenCustomer
+        {
+            Id = 1,
+            Name = "Eduardo Najera",
+            Credit = 234.7m,
+            Address = new FrozenAddress { Id = 1, City = "istanbul", Country = "turkey", Street = "istiklal cad." },
+            HomeAddress = new FrozenAddress { Id = 2, City = "istanbul", Country = "turkey", Street = "istiklal cad." },
+            Addresses = new[]
+            {
+                new FrozenAddress { Id = 3, City = "istanbul", Country = "turkey", Street = "istiklal cad." },
+                new FrozenAddress { Id = 4, City = "izmir",    Country = "turkey", Street = "konak" },
+            },
+            WorkAddresses = new List<FrozenAddress>
+            {
+                new FrozenAddress { Id = 5, City = "istanbul", Country = "turkey", Street = "istiklal cad." },
+                new FrozenAddress { Id = 6, City = "izmir",    Country = "turkey", Street = "konak" },
+            },
+        };
+
+
+
+
+
+
+
+
+
+
+
+
     }
 
 
@@ -134,4 +211,102 @@ namespace Mapster.Tests
         public double A { get; set; }
         public List<int> List { get; set; }
     }
+
+    public class FrozenBenchFoo
+    {
+        public string Name { get; set; }
+
+        public int Int32 { get; set; }
+
+        public long Int64 { set; get; }
+
+        public int? NullInt { get; set; }
+
+        public float Floatn { get; set; }
+
+        public double Doublen { get; set; }
+
+        public DateTime DateTime { get; set; }
+
+        public FrozenBenchFoo Foo1 { get; set; }
+
+        public IEnumerable<FrozenBenchFoo> Foos { get; set; }
+
+        public FrozenBenchFoo[] FooArr { get; set; }
+
+        public int[] IntArr { get; set; }
+
+        public IEnumerable<int> Ints { get; set; }
+    }
+
+    // DTO copy of Foo.
+    public class FrozenBenchFooDTO
+    {
+        public string Name { get; set; }
+
+        public int Int32 { get; set; }
+
+        public long Int64 { get; set; }
+
+        public int? NullInt { get; set; }
+
+        public float Floatn { get; set; }
+
+        public double Doublen { get; set; }
+
+        public DateTime DateTime { get; set; }
+
+        public FrozenBenchFooDTO Foo1 { get; set; }
+
+        public IEnumerable<FrozenBenchFoo> Foos { get; set; }
+
+        public FrozenBenchFooDTO[] FooArr { get; set; }
+
+        public int[] IntArr { get; set; }
+
+        public IEnumerable<int> Ints { get; set; }
+    }
+
+
+    // Nested object and collection mapping source.
+    public class FrozenCustomer
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public decimal? Credit { get; set; }
+        public FrozenAddress Address { get; set; }
+        public FrozenAddress HomeAddress { get; set; }
+        public FrozenAddress[] Addresses { get; set; }
+        public ICollection<FrozenAddress> WorkAddresses { get; set; }
+    }
+
+    // DTO with flattening and collection shape changes.
+    public class FrozenCustomerDTO
+    {
+        public int Id { get; set; }
+        public string Name { get; set; }
+        public FrozenAddress Address { get; set; }
+        public FrozenAddressDTO HomeAddress { get; set; }
+        public FrozenAddressDTO[] Addresses { get; set; }
+        public List<FrozenAddressDTO> WorkAddresses { get; set; }
+        public string AddressCity { get; set; }
+    }
+
+    public class FrozenAddress
+    {
+        public int Id { get; set; }
+        public string Street { get; set; }
+        public string City { get; set; }
+        public string Country { get; set; }
+    }
+
+    public class FrozenAddressDTO
+    {
+        public int Id { get; set; }
+        public string City { get; set; }
+        public string Country { get; set; }
+    }
+
+
+
 }

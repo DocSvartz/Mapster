@@ -150,8 +150,8 @@ namespace Mapster
             {
                 if (mapType == MapType.MapToTarget && !_mapToTargetDict.ContainsKey(tuple))
                     AddOrGetMapToTargetFuncFromCache(tuple);
-                if (mapType == MapType.Map && !_mapToTargetDict.ContainsKey(tuple))
-                    AddOrGetMapToTargetFuncFromCache(tuple);
+                if (mapType == MapType.Map && !_mapDict.ContainsKey(tuple))
+                    AddOrGetMapFuncFromCache(tuple);
             }
         }
 
