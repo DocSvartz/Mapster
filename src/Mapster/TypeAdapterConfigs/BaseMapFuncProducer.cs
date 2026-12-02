@@ -241,6 +241,7 @@ namespace Mapster
                         InvalidateGenericCacheInvokeMappers(tuple, mapType);
                     context.Running.Remove(tuple);
                 }
+            }
         }
 
         internal LambdaExpression CreateMapInvokeExpression(TypeTuple tuple, MapType mapType)
