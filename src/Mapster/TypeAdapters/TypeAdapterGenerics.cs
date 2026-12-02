@@ -28,25 +28,34 @@ namespace Mapster
             return FrozenTypeAdapter<TSource, TDestination>.Map(source);
         }
 
-        public static TDestination Map(object source) =>
-        _cache.GetOrAdd(
-            source.GetType(),
-            static t =>
+        public static TDestination Map(object source)
+        {
+            if (FrozenGlobalConfig.Snapshot != null)
             {
-                var param = MapsterGlobalConfig.GetParamForType(typeof(object)).Source;
+                return _cache.GetOrAdd(
+                   source.GetType(),
+                   static t =>
+                   {
+                       var param = MapsterGlobalConfig.GetParamForType(typeof(object)).Source;
 
-                var mapMethod = typeof(FrozenDynamicHelper<TDestination>)
-                    .GetMethods(BindingFlags.Public | BindingFlags.Static)
-                    .Single(m => m.IsGenericMethodDefinition && m.Name == nameof(Map))
-                    .MakeGenericMethod(t);
+                       //update Cache from not include To RuleMapType;
+                       FrozenGlobalConfig.Snapshot.GetMapFunction(t, typeof(TDestination));
 
-                return Expression.Lambda<Func<object, TDestination>>(
-                        Expression.Call(mapMethod, Expression.Convert(param, t)),
-                        param)
-                    .Compile();
-            })
-        (source);
+                       var mapMethod = typeof(FrozenDynamicHelper<TDestination>)
+                           .GetMethods(BindingFlags.Public | BindingFlags.Static)
+                           .Single(m => m.IsGenericMethodDefinition && m.Name == nameof(Map))
+                           .MakeGenericMethod(t);
 
+                       return Expression.Lambda<Func<object, TDestination>>(
+                               Expression.Call(mapMethod, Expression.Convert(param, t)),
+                               param)
+                           .Compile();
+                   })
+               (source);
+            }
 
+            else
+                return default(TDestination)!;
+        }
     }
 }
