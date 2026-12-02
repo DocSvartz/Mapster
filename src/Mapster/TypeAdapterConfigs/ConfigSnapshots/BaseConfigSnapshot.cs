@@ -6,6 +6,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Linq.Expressions;
+using System.Runtime.CompilerServices;
 
 namespace Mapster
 {
@@ -93,8 +94,10 @@ namespace Mapster
         Expression ITypeAdapterMappingFuncProducer.CreateMapInvokeExpressionBody(Type sourceType, Type destinationType, Expression p)
         {
             var key = new TypeTuple(sourceType, destinationType);
-            if (RequireExplicitMapping || RequireExplicitMappingPrimitive)
-                Compiler(CreateMapExpression(key, MapType.Map));
+             if (RequireExplicitMapping || RequireExplicitMappingPrimitive)
+                 Compiler(CreateMapExpression(key, MapType.Map));
+
+            InvalidateGenericCacheInvokeMappers(key, MapType.Map);
 
             return CreateMapInvokeExpressionBody(key, p);
         }
@@ -106,11 +109,11 @@ namespace Mapster
 
         Expression ITypeAdapterMappingFuncProducer.CreateMapToTargetInvokeExpressionBody(Type sourceType, Type destinationType, Expression p1, Expression p2)
         {
+            var key = new TypeTuple(sourceType, destinationType);
             if (RequireExplicitMapping || RequireExplicitMappingPrimitive)
-            {
-                var key = new TypeTuple(sourceType, destinationType);
                 AddOrGetMapToTargetFuncFromCache(key, true);
-            }
+
+            InvalidateGenericCacheInvokeMappers(key, MapType.MapToTarget);
 
             return CreateMapToTargetInvokeExpressionBody(sourceType, destinationType, p1, p2);
         }

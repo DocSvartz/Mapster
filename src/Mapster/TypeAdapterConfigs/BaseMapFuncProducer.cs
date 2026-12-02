@@ -23,6 +23,8 @@ namespace Mapster
         protected abstract MethodCallExpression AddOrGetProjectionFuncFromCache(TypeTuple tuple, bool forceAdd = false);
         protected abstract Func<object, TDestination> AddOrGetGetDynamicMapFunction<TDestination>(Type sourceType, bool forceAdd = false);
         protected abstract void InvalidateGenericCacheMapFunc(TypeTuple tuple);
+
+        protected abstract void InvalidateGenericCacheInvokeMappers(TypeTuple tuple, MapType mapType);
         protected abstract bool TryGetInvokeGenericCacheMapFunc(TypeTuple tuple, out Expression? invoker);
         protected abstract bool TryGetInvokeGenericCacheMapToTargetFunc(TypeTuple tuple, out Expression? invoker);
         protected abstract bool TryGetInvokeCacheDynamicMapFunc(Type destinationType, Expression p1, out Expression? invoker);
@@ -240,6 +242,8 @@ namespace Mapster
 
         internal LambdaExpression CreateMapInvokeExpression(TypeTuple tuple, MapType mapType)
         {
+            //InvalidateGenericCacheInvokeMappers(tuple, mapType);
+
             return mapType == MapType.MapToTarget
                 ? CreateMapToTargetInvokeExpression(tuple)
                 : CreateMapInvokeExpression(tuple);

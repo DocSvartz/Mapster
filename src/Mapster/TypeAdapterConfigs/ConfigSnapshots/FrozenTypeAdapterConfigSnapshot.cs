@@ -144,6 +144,17 @@ namespace Mapster
             return (Func<object, TDestination>)del;
         }
 
+        protected override void InvalidateGenericCacheInvokeMappers(TypeTuple tuple, MapType mapType)
+        {
+            if (!RuleMap.ContainsKey(tuple))
+            {
+                if (mapType == MapType.MapToTarget && !_mapToTargetDict.ContainsKey(tuple))
+                    AddOrGetMapToTargetFuncFromCache(tuple);
+                if (mapType == MapType.Map && !_mapToTargetDict.ContainsKey(tuple))
+                    AddOrGetMapToTargetFuncFromCache(tuple);
+            }
+        }
+
         #endregion Cache
 
         #region Compile

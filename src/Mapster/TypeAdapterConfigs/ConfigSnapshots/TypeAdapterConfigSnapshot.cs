@@ -12,6 +12,11 @@ namespace Mapster
             return Expression.Constant(this);
         }
 
+        protected override void InvalidateGenericCacheInvokeMappers(TypeTuple tuple, MapType mapType)
+        {
+           //
+        }
+
         protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple)
         {
             // skip not access to global static cache 

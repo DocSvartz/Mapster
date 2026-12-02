@@ -14,7 +14,12 @@ namespace Mapster
 
         #region CacheFunc
         protected override Expression CreateSelfExpression() => _self;
-        
+
+        protected override void InvalidateGenericCacheInvokeMappers(TypeTuple tuple, MapType mapType)
+        {
+            //
+        }
+
         protected override void InvalidateGenericCacheMapFunc(TypeTuple tuple)
         {
             var field = typeof(TypeAdapter<,>).MakeGenericType(tuple.Source, tuple.Destination).GetField("Map");
