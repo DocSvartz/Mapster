@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Shouldly;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using static Mapster.Tests.WhenAddedTypeAdapterConfigBuilders;
 
 
@@ -143,7 +144,27 @@ namespace Mapster.Tests
             });
         }
 
+        [TestMethod]
+        public void FrozenConfigProjectionTest()
+        {
+            FrozenGlobalConfig.Init(out var snap, init => {
 
+                init.NewConfig<FrozenBenchFoo, FrozenBenchFooDTO>(cfg => { });
+            });
+
+            var list = new List<FrozenBenchFoo>() { GetFrozenBenchInstance };
+
+            new object().ShouldSatisfyAllConditions(() =>
+            {
+                var projectionResult = list.AsQueryable().ProjectToType<FrozenBenchFoo>(snap).First();
+
+                projectionResult.Foos.ShouldNotBeNull();
+                projectionResult.FooArr.ShouldNotBeNull();
+                projectionResult.IntArr.ShouldNotBeNull();
+                projectionResult.Ints.ShouldNotBeNull();
+                projectionResult.NullInt.ShouldBe(GetFrozenBenchInstance.NullInt);
+            });
+        }
 
 
         public static FrozenBenchFoo GetFrozenBenchInstance => new FrozenBenchFoo

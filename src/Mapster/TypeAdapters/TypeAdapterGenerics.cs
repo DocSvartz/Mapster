@@ -1,7 +1,6 @@
 ﻿using Mapster.TypeAdapterConfigs;
 using System;
 using System.Collections.Concurrent;
-using System.Diagnostics;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
@@ -14,9 +13,18 @@ namespace Mapster
         public static Func<TSource, TDestination, TDestination> MapToTarget = (_, __) => default(TDestination)!;
     }
 
-    public static class FrozenTypeAdapterProjection<TSource, TDestination>
+    // not impliment
+    internal static class FrozenTypeAdapterProjection<TSource, TDestination>
     {
-        public static MethodCallExpression Projection = FrozenGlobalConfig.Snapshot?.GetProjectionCallExpression(typeof(TSource),typeof(TDestination))!;
+        static FrozenTypeAdapterProjection()
+        {
+            Expression<Func<TSource, TDestination>> template = src => Default(src);
+            Projection = (MethodCallExpression)template.Body;
+        }
+
+        public static MethodCallExpression Projection;
+
+        public static TDestination Default(TSource source) => default(TDestination)!;
     }
 
     public static class FrozenDynamicHelper<TDestination>
