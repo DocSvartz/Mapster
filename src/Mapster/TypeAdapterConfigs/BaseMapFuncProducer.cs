@@ -237,6 +237,7 @@ namespace Mapster
             {
                 if (!subFunction)
                 {
+                    // hack to invalidate mapping Array global static cache
                     if (tuple.Destination.IsArray)
                         InvalidateGenericCacheInvokeMappers(tuple, mapType);
                     context.Running.Remove(tuple);

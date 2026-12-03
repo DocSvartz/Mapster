@@ -124,13 +124,23 @@ namespace Mapster.Tests
                 init.NewConfig<FrozenCustomer, FrozenCustomerDTO>(cfg => { });
             });
 
-            //var str = GetFrozenBenchInstance.BuildAdapter().CreateMapExpression<FrozenBenchFooDTO>();
-
             var resultAdaptFoo = GetFrozenBenchInstance.Adapt<FrozenBenchFooDTO>();
             var resultAdaptCustomer = GetFrozenCustomerInstance.Adapt<FrozenCustomerDTO>();
 
             var resultFrozenFoo = FrozenTypeAdapter<FrozenBenchFoo, FrozenBenchFooDTO>.Map(GetFrozenBenchInstance);
             var resultFrozenCustomer = FrozenTypeAdapter<FrozenCustomer, FrozenCustomerDTO>.Map(GetFrozenCustomerInstance);
+
+            new object().ShouldSatisfyAllConditions(() => 
+            {
+                resultFrozenFoo.Foos.ShouldNotBeNull();
+                resultFrozenFoo.FooArr.ShouldNotBeNull();
+                resultFrozenFoo.IntArr.ShouldNotBeNull();
+                resultFrozenFoo.Ints.ShouldNotBeNull();
+                resultFrozenCustomer.Addresses.ShouldNotBeNull();
+                resultFrozenCustomer.WorkAddresses.ShouldNotBeNull();
+
+                resultAdaptFoo.NullInt.ShouldBe(resultFrozenFoo.NullInt);
+            });
         }
 
 
