@@ -1,6 +1,7 @@
 ﻿using Mapster.Adapters;
 using Mapster.Models;
 using Mapster.TypeAdapterConfigs.Builders;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Shouldly;
 using System;
@@ -338,7 +339,49 @@ namespace Mapster.Tests
             });
         }
 
+
+        [TestMethod]
+        public void PublicHelp()
+        {
+            var config = new TypeAdapterConfig();
+
+            config.Default.RequireDestinationMemberSource(true);
+
+            config.NewConfig<SrcData, DestWorld>()
+                .Map(dest => dest.Hello.Data, src => src.Data)
+                .IgnoreNonMapped(true)
+                .RequireDestinationMemberSource(true);
+
+            var src = new SrcData { Id = 42, Data = "Hello" };
+
+            var result = src.Adapt<SrcData,DestWorld>(config);
+
+            result.Id.ShouldBe(default);
+            result.Hello.ShouldNotBeNull();
+            result.Hello.Data.ShouldBe("Hello");
+        }
+
         #region TestClases
+
+        public class DestWorld
+        {
+            public int Id {  get; set; }
+
+            public Hello Hello { get; set; }
+        }
+
+        public class SrcData
+        {
+            public int Id { get; set; }
+
+            public string Data { get; set; }
+        }
+
+        public class Hello
+        {
+            public string Id2 { get; set; }
+            public string Data { get; set; }
+        }
 
         public class ForBuilderSrc
         {

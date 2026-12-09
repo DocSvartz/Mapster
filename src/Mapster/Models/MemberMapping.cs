@@ -25,7 +25,7 @@ namespace Mapster.Models
         }
 
         public bool IsNotFoundGetter => GetterLines.Count == 0;
-        public bool IsMaybeReMapping => GetterLines.Any(x => x.IsCustomMap);
+        public bool IsMaybeReMapping => HasSettings() || GetterLines.Any(x => x.IsCustomMap);
     }
 
     public interface IGetterLineConsumer

@@ -84,6 +84,12 @@ namespace Mapster.Adapters
                 propertyModel.
                     UseDestinationValue = IsCanUsingDestinationValue(arg, destinationMember);
 
+
+                if (propertyModel.HasSettings() 
+                    && arg.Settings.IgnoreNonMapped == true)
+                {
+                    propertyModel.GetterLines.Add(new GetterLine(source, Expression.New(typeof(Never)), null));
+                }
                                 
                 
                 if (arg.DestinationType.IsRecordType())
@@ -130,16 +136,13 @@ namespace Mapster.Adapters
                     }
                     else if (propertyModel.HasSettings())
                     {
+                        // Unflattening section
                         propertyModel.GetterLines.Add(new GetterLine(source, Expression.New(typeof(Never)), null));
                         members.Add(propertyModel);
                     }
                     else if (destinationMember.UseDestinationValue(arg) || destinationMember.SetterModifier != AccessModifier.None)
-                    {
-                        
-                        //unmappedDestinationMembers.Add(destinationMember.Name);
-
                         members.Add(propertyModel);
-                    }
+
                 }
             }
 
@@ -556,7 +559,7 @@ namespace Mapster.Adapters
                 if(requireDestMemberSource.HasPropertyOrFields())
                 {
                     var unMappingProperties = propertyOrFieldConverter.Members
-                        .Where(x => x.IsNotFoundGetter && !x.Ignore.WithOutCondition)
+                        .Where(x => x.IsNotFoundGetter && !x.Ignore.WithOutCondition && x.Source.Type != typeof(Never))
                         .Select(x => x.DestinationMember.Name).ToArray();
 
                     if(unMappingProperties.Length != 0)
@@ -568,7 +571,7 @@ namespace Mapster.Adapters
                     var unMappingCtorParams = constructorConverter == null 
                         ? Array.Empty<string>()
                         : constructorConverter.Members
-                            .Where(x => x.IsNotFoundGetter && !x.Ignore.WithOutCondition)
+                            .Where(x => x.IsNotFoundGetter && !x.Ignore.WithOutCondition && x.Source.Type != typeof(Never))
                             .Select(x => x.DestinationMember.Name).ToArray();
 
                     if(unMappingCtorParams.Length != 0)
