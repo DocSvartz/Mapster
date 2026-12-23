@@ -532,7 +532,7 @@ namespace Mapster
                 {
                     if (mapType == MapType.Projection)
                         throw new InvalidOperationException("Projection does not support circular reference, please use MaxDepth setting");
-                    return CreateMapInvokeExpression(sourceType, destinationType, mapType);
+                    return CreateMemberMapInvokeExpression(sourceType, destinationType, mapType, context);
                 }
                 context.Running.Add(tuple);
             }
@@ -556,6 +556,13 @@ namespace Mapster
             }
         }
 
+        internal LambdaExpression CreateMemberMapInvokeExpression(Type sourceType, Type destinationType, MapType mapType, CompileContext context)
+        {
+            return mapType == MapType.MapToTarget
+                ? CreateMapToTargetInvokeExpression(sourceType, destinationType, context)
+                : CreateMapInvokeExpression(sourceType, destinationType, context);
+        }
+
         internal LambdaExpression CreateMapInvokeExpression(Type sourceType, Type destinationType, MapType mapType)
         {
             return mapType == MapType.MapToTarget
@@ -563,19 +570,24 @@ namespace Mapster
                 : CreateMapInvokeExpression(sourceType, destinationType);
         }
 
-        private LambdaExpression CreateMapInvokeExpression(Type sourceType, Type destinationType)
+
+
+
+        private LambdaExpression CreateMapInvokeExpression(Type sourceType, Type destinationType, CompileContext? context = null)
         {
             var p = Expression.Parameter(sourceType);
-            var invoke = CreateMapInvokeExpressionBody(sourceType, destinationType, p);
+            var invoke = CreateMapInvokeExpressionBody(sourceType, destinationType, p, context);
             return Expression.Lambda(invoke, p);
         }
 
-        internal Expression CreateMapInvokeExpressionBody(Type sourceType, Type destinationType, Expression p)
+        internal Expression CreateMapInvokeExpressionBody(Type sourceType, Type destinationType, Expression p, CompileContext? context = null)
         {
             if (RequireExplicitMapping || RequireExplicitMappingPrimitive)
             {
                 var key = new TypeTuple(sourceType, destinationType);
-                _mapDict[key] = Compiler(CreateMapExpression(key, MapType.Map));
+
+                if(context?.Running.Contains(key) != true)
+                    _mapDict[key] = Compiler(CreateMapExpression(key, MapType.Map));
             }
             Expression invoker;
             if (this == GlobalSettings)
@@ -593,12 +605,13 @@ namespace Mapster
             return Expression.Call(invoker, "Invoke", null, p);
         }
 
-        internal Expression CreateMapToTargetInvokeExpressionBody(Type sourceType, Type destinationType, Expression p1, Expression p2)
+        internal Expression CreateMapToTargetInvokeExpressionBody(Type sourceType, Type destinationType, Expression p1, Expression p2, CompileContext? context = null)
         {
             if (RequireExplicitMapping || RequireExplicitMappingPrimitive)
             {
                 var key = new TypeTuple(sourceType, destinationType);
-                _mapToTargetDict[key] = Compiler(CreateMapExpression(key, MapType.MapToTarget));
+                if(context?.Running.Contains(key) != true)
+                    _mapToTargetDict[key] = Compiler(CreateMapExpression(key, MapType.MapToTarget));
             }
             var method = (from m in typeof(TypeAdapterConfig).GetMethods(BindingFlags.Instance | BindingFlags.Public)
                 where m.Name == nameof(GetMapToTargetFunction)
@@ -607,11 +620,11 @@ namespace Mapster
             return Expression.Call(invoker, "Invoke", null, p1, p2);
         }
 
-        private LambdaExpression CreateMapToTargetInvokeExpression(Type sourceType, Type destinationType)
+        private LambdaExpression CreateMapToTargetInvokeExpression(Type sourceType, Type destinationType, CompileContext? context = null)
         {
             var p1 = Expression.Parameter(sourceType);
             var p2 = Expression.Parameter(destinationType);
-            var invoke = CreateMapToTargetInvokeExpressionBody(sourceType, destinationType, p1, p2);
+            var invoke = CreateMapToTargetInvokeExpressionBody(sourceType, destinationType, p1, p2, context);
             return Expression.Lambda(invoke, p1, p2);
         }
 
