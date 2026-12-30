@@ -1,8 +1,7 @@
-﻿using System.Linq;
-using System.Linq.Expressions;
-using System.Reflection;
-using Mapster.Adapters;
+﻿using Mapster.Adapters;
 using Newtonsoft.Json.Linq;
+using System.Linq;
+using System.Linq.Expressions;
 
 namespace Mapster.JsonNet
 {
@@ -17,7 +16,7 @@ namespace Mapster.JsonNet
                    typeof(JToken).IsAssignableFrom(arg.DestinationType);
         }
 
-        protected override Expression CreateExpressionBody(Expression source, Expression destination, CompileArgument arg)
+        protected override Expression CreateInlineExpression(Expression source, CompileArgument arg, bool IsRequiredOnly = false)
         {
             //source & dest are json, just return reference
             if (arg.SourceType == arg.DestinationType)
@@ -51,9 +50,23 @@ namespace Mapster.JsonNet
             throw new System.NotImplementedException();
         }
 
-        protected override Expression CreateInlineExpression(Expression source, CompileArgument arg, bool IsRequiredOnly = false)
+        protected override Expression CreateExpressionBody(Expression source, Expression destination, CompileArgument arg)
         {
-            throw new System.NotImplementedException();
+            var transformSource = source;
+
+            if (source.Type.IsValueType)
+                transformSource = Expression.Convert(source, typeof(object));
+            if (typeof(JValue).IsAssignableFrom(arg.SourceType))
+            {
+                
+            }    
+
+                
+
+
+            return CreateInlineExpressionBody(transformSource, arg);
         }
+
+        
     }
 }

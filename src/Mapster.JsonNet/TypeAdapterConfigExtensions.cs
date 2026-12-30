@@ -7,6 +7,7 @@ namespace Mapster
         public static void EnableJsonMapping(this TypeAdapterConfig config)
         {
             config.Rules.Add(new JsonAdapter().CreateRule());
+            config.Rules.Add(new JValueAdapter().CreateRule());
         }
     }
 }
